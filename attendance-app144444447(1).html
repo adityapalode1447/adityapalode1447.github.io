@@ -136,7 +136,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 let me=null;try{me=JSON.parse(sessionStorage.getItem('me'))}catch(e){}
 const today=ld(new Date());
 let ANIM=false;
-let tab=me?(me.role=='student'?'my':'dash'):'',A={mode:'login',role:null},
+let tab=me?(me.role=='student'?'my':'dash'):'',A={mode:'login',role:'admin'},
 M={sub:'',date:today,slot:SLOTS[0],year:'',branch:'',q:'',v:{}},RP={year:'',branch:'',q:'',from:'',to:'',def:false},
 PR={sub:'',from:'',to:''},T={g:'w'},FC={sub:'',n:5},SQ='',SV='',BT='',IM=null;
 
@@ -173,25 +173,23 @@ const staffIdTaken=id=>D.users.some(u=>u.id.toLowerCase()==id.toLowerCase())||D.
 /* ---------- auth ---------- */
 function auth(){
   const su=A.mode=='signup',ad=A.role=='admin';
-  if(!su&&!A.role)return`<div class="card auth"><h1>Attendance Analytics</h1>
-  <p class="mu" style="margin:8px 0 20px">Select your account type to continue.</p>
-  <div class="role-grid">
-   <button class="role-choice admin" data-a="chooseRole" data-v="admin"><strong>ADMIN</strong><span>Manage the attendance system</span></button>
-   <button class="role-choice teacher" data-a="chooseRole" data-v="teacher"><strong>TEACHER</strong><span>Mark and review attendance</span></button>
-   <button class="role-choice student" data-a="chooseRole" data-v="student"><strong>STUDENT</strong><span>View your attendance</span></button>
-  </div>
-  <p style="margin-top:18px"><button class="btn sm" data-a="theme">${theme=='dark'?'Light mode':'Dark mode'}</button></p></div>`;
-  return`<div class="card auth"><button class="btn sm" data-a="backRoles">← Choose role</button><h1 style="margin-top:14px"> ${A.role.toUpperCase()} LOGIN</h1>
-  <p class="mu" style="margin:6px 0 14px">Attendance Analytics · ${A.role} account</p>
-  ${A.role=='student'?'':A.role=='admin'?'<p class="mu">Admin account</p>':'<p class="mu">Teacher account</p>'}
-  ${su?'<div class="nav" style="border:0;padding:0"><button class="tab" role="tab" aria-selected="false" data-a="mode" data-v="login">Log in</button><button class="tab" role="tab" aria-selected="true" data-a="mode" data-v="signup">Sign up</button></div>':''}
+  return`<div class="card auth"><h1>Attendance Analytics</h1>
+  <p class="mu" style="margin:6px 0 14px">Track attendance subject by subject. Admins and teachers record it, students see their own numbers.</p>
+  <div class="nav" style="border:0;padding:0">
+   <button class="tab" role="tab" aria-selected="${!su}" data-a="mode" data-v="login">Log in</button>
+   <button class="tab" role="tab" aria-selected="${su}" data-a="mode" data-v="signup">Sign up</button></div>
+  ${su?`<label for="role">I am a</label><select id="role" data-f="role"><option value="student"${!ad?' selected':''}>Student</option><option value="admin"${ad?' selected':''}>Admin (first-time setup)</option></select>`: `<label for="role">Select login role</label><select id="role" data-f="role">
+   <option value="admin"${A.role=='admin'?' selected':''}>Admin</option>
+   <option value="teacher"${A.role=='teacher'?' selected':''}>Teacher</option>
+   <option value="student"${A.role=='student'?' selected':''}>Student</option>
+  </select>`}
   ${su&&ad?'<label for="nm">Full name</label><input id="nm" autocomplete="name">':''}
-  <label for="uid">${A.role=='student'?'Student PRN':A.role=='teacher'?'Teacher username':'Admin username'}</label>
+  <label for="uid">${su&&!ad?'PRN (as added by your admin)':!su?(A.role=='student'?'Student PRN':A.role=='teacher'?'Teacher username':'Admin username'):'Choose an admin username'}</label>
   <input id="uid" autocomplete="username">
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="${su?'new-password':'current-password'}">
   <p class="err" id="err" role="alert"></p>
   <button class="btn pri" style="width:100%;margin-top:6px" data-a="${su?'signup':'login'}">${su?'Create account':'Log in'}</button>
-  ${su?'<p class="mu" style="margin-top:12px">Only the first admin can create the admin account. Students can sign up after their PRN is added by the admin. Teachers receive login details from the admin.</p>':''}
+  ${su?'<p class="mu" style="margin-top:12px">The first admin account is created here. Students can sign up only after the admin adds their PRN. Teachers get their login from the admin.</p>':''}
   <p style="margin-top:14px"><button class="btn sm" data-a="theme">${theme=='dark'?'Light mode':'Dark mode'}</button></p></div>`;
 }
 const err=(m,id)=>{const e=$('#'+(id||'err'));if(e)e.textContent=m;return 1};
@@ -482,7 +480,7 @@ function importCSV(t){
   R()}
 const act={
   mode:v=>{A.mode=v;R()},chooseRole:v=>{A.role=v;A.mode='login';R()},backRoles:()=>{A.mode='login';A.role=null;R()},login,signup,
-  logout:()=>{ANIM=true;me=null;A={mode:'login',role:null};sessionStorage.removeItem('me');R()},
+  logout:()=>{ANIM=true;me=null;A={mode:'login',role:'admin'};sessionStorage.removeItem('me');R()},
   tab:v=>{tab=v;ANIM=true;R()},
   theme:()=>{theme=theme=='dark'?'light':'dark';try{localStorage.setItem(KT,theme)}catch(e){}applyTheme();R()},
   tg:v=>{T.g=v;R()},
