@@ -190,6 +190,7 @@ function auth(){
   <p class="err" id="err" role="alert"></p>
   <button class="btn pri" style="width:100%;margin-top:6px" data-a="${su?'signup':'login'}">${su?'Create account':'Log in'}</button>
   ${su?'<p class="mu" style="margin-top:12px">The first admin account is created here. Students can sign up only after the admin adds their PRN. Teachers get their login from the admin.</p>':''}
+  ${!su?'<p style="margin-top:12px"><button class="btn sm" data-a="resetAdmin">Reset Admin Login</button></p><p class="mu">This changes only the admin login on this browser. Student records and attendance remain saved.</p>':''}
   <p style="margin-top:14px"><button class="btn sm" data-a="theme">${theme=='dark'?'Light mode':'Dark mode'}</button></p></div>`;
 }
 const err=(m,id)=>{const e=$('#'+(id||'err'));if(e)e.textContent=m;return 1};
@@ -480,6 +481,13 @@ function importCSV(t){
   R()}
 const act={
   mode:v=>{A.mode=v;R()},chooseRole:v=>{A.role=v;A.mode='login';R()},backRoles:()=>{A.mode='login';A.role=null;R()},login,signup,
+  resetAdmin:async()=>{const u=D.users.find(x=>x.role=='admin');if(!u)return toast('No admin account exists in this browser.',1);
+   if(!confirm('Reset the admin username and password on this browser? Student records, subjects and attendance will be kept.'))return;
+   const id=prompt('Enter a new admin username:',u.id);if(id==null)return;
+   const pw=prompt('Enter a new admin password (at least 6 characters):');if(pw==null)return;
+   if(!id.trim()||pw.length<6)return toast('Username is required and password must be at least 6 characters.',1);
+   if(D.users.some(x=>x!==u&&x.id.toLowerCase()==id.trim().toLowerCase())||D.students.some(x=>x.prn.toLowerCase()==id.trim().toLowerCase()))return toast('That username is already in use.',1);
+   u.id=id.trim();u.h=await hash(pw);save();me=null;sessionStorage.removeItem('me');A={mode:'login',role:'admin'};R();toast('Admin login reset. Use your new username and password.')},
   logout:()=>{ANIM=true;me=null;A={mode:'login',role:'admin'};sessionStorage.removeItem('me');R()},
   tab:v=>{tab=v;ANIM=true;R()},
   theme:()=>{theme=theme=='dark'?'light':'dark';try{localStorage.setItem(KT,theme)}catch(e){}applyTheme();R()},
